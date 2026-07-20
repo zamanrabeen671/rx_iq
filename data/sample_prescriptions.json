@@ -1,0 +1,634 @@
+{
+  "records": [
+    {
+      "patient": "PT-1004",
+      "medication": "Metoprolol",
+      "dose": "50mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2025-12-19",
+      "clinical_notes": "Adjusted dosage due to persistent fatigue and mild dizziness on standing."
+    },
+    {
+      "patient": "PT-1016",
+      "medication": "Metformin",
+      "dose": "500mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-06-11",
+      "clinical_notes": "Routine refill, patient stable on current dose."
+    },
+    {
+      "patient": "PT-1007",
+      "medication": "Lisinopril",
+      "dose": "10mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-01-03",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1012",
+      "medication": "Metformin",
+      "dose": "500mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-01-08",
+      "clinical_notes": "No adverse effects reported. Continue current regimen."
+    },
+    {
+      "patient": "PT-1004",
+      "medication": "Omeprazole",
+      "dose": "20mg",
+      "freq": "Once daily before breakfast",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-02-01",
+      "clinical_notes": "Reports mild dizziness after starting new prescription; advised to monitor blood pressure at home."
+    },
+    {
+      "patient": "PT-1011",
+      "medication": "Amlodipine",
+      "dose": "5mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2025-12-01",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1017",
+      "medication": "Sertraline",
+      "dose": "100mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-06-21",
+      "clinical_notes": "Adjusted dosage due to persistent fatigue and mild dizziness on standing."
+    },
+    {
+      "patient": "PT-1007",
+      "medication": "Levothyroxine",
+      "dose": "25mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-04-03",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1010",
+      "medication": "Sertraline",
+      "dose": "100mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2025-12-08",
+      "clinical_notes": "Reports mild dizziness after starting new prescription; advised to monitor blood pressure at home."
+    },
+    {
+      "patient": "PT-1005",
+      "medication": "Omeprazole",
+      "dose": "40mg",
+      "freq": "Once daily before breakfast",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-06-04",
+      "clinical_notes": "Patient tolerating medication well, no complaints at follow-up."
+    },
+    {
+      "patient": "PT-1017",
+      "medication": "Lisinopril",
+      "dose": "40mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2026-04-29",
+      "clinical_notes": "Patient reports improved symptoms since last visit, no new complaints."
+    },
+    {
+      "patient": "PT-1002",
+      "medication": "Sertraline",
+      "dose": "50mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Silva",
+      "rx_date": "2025-12-04",
+      "clinical_notes": "Patient tolerating medication well, no complaints at follow-up."
+    },
+    {
+      "patient": "PT-1014",
+      "medication": "Levothyroxine",
+      "dose": "50mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2025-11-12",
+      "clinical_notes": "Patient reports improved symptoms since last visit, no new complaints."
+    },
+    {
+      "patient": "PT-1005",
+      "medication": "Metoprolol",
+      "dose": "25mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-02-20",
+      "clinical_notes": "No adverse effects reported. Continue current regimen."
+    },
+    {
+      "patient": "PT-1007",
+      "medication": "Atorvastatin",
+      "dose": "20mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Silva",
+      "rx_date": "2025-12-12",
+      "clinical_notes": "Follow-up in 3 months. Renal function within normal range."
+    },
+    {
+      "patient": "PT-1012",
+      "medication": "Sertraline",
+      "dose": "100mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-03-23",
+      "clinical_notes": "Routine refill, patient stable on current dose."
+    },
+    {
+      "patient": "PT-1012",
+      "medication": "Metoprolol",
+      "dose": "25mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-01-30",
+      "clinical_notes": "Follow-up in 3 months. Renal function within normal range."
+    },
+    {
+      "patient": "PT-1007",
+      "medication": "Amlodipine",
+      "dose": "5mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-02-02",
+      "clinical_notes": "No adverse effects reported. Continue current regimen."
+    },
+    {
+      "patient": "PT-1000",
+      "medication": "Levothyroxine",
+      "dose": "25mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-05-09",
+      "clinical_notes": "Adjusted dosage due to persistent fatigue and mild dizziness on standing."
+    },
+    {
+      "patient": "PT-1016",
+      "medication": "Atorvastatin",
+      "dose": "40mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-05-20",
+      "clinical_notes": "Routine refill, patient stable on current dose."
+    },
+    {
+      "patient": "PT-1012",
+      "medication": "Omeprazole",
+      "dose": "20mg",
+      "freq": "Once daily before breakfast",
+      "doctor": "Dr. Silva",
+      "rx_date": "2025-12-02",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1006",
+      "medication": "Lisinopril",
+      "dose": "20mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-04-24",
+      "clinical_notes": "Patient tolerating medication well, no complaints at follow-up."
+    },
+    {
+      "patient": "PT-1000",
+      "medication": "Lisinopril",
+      "dose": "40mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2025-12-22",
+      "clinical_notes": "Adjusted dosage due to persistent fatigue and mild dizziness on standing."
+    },
+    {
+      "patient": "PT-1002",
+      "medication": "Metformin",
+      "dose": "500mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Nguyen",
+      "rx_date": "2026-03-10",
+      "clinical_notes": "Adjusted dosage due to persistent fatigue and mild dizziness on standing."
+    },
+    {
+      "patient": "PT-1015",
+      "medication": "Metoprolol",
+      "dose": "25mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-06-27",
+      "clinical_notes": "Patient reports improved symptoms since last visit, no new complaints."
+    },
+    {
+      "patient": "PT-1009",
+      "medication": "Sertraline",
+      "dose": "50mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-04-25",
+      "clinical_notes": "No adverse effects reported. Continue current regimen."
+    },
+    {
+      "patient": "PT-1005",
+      "medication": "Sertraline",
+      "dose": "50mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-05-05",
+      "clinical_notes": "Follow-up in 3 months. Renal function within normal range."
+    },
+    {
+      "patient": "PT-1016",
+      "medication": "Metformin",
+      "dose": "850mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2026-05-07",
+      "clinical_notes": "Follow-up in 3 months. Renal function within normal range."
+    },
+    {
+      "patient": "PT-1007",
+      "medication": "Metoprolol",
+      "dose": "50mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-02-08",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1007",
+      "medication": "Omeprazole",
+      "dose": "20mg",
+      "freq": "Once daily before breakfast",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2025-11-15",
+      "clinical_notes": "Patient tolerating medication well, no complaints at follow-up."
+    },
+    {
+      "patient": "PT-1015",
+      "medication": "Levothyroxine",
+      "dose": "50mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-04-26",
+      "clinical_notes": "Patient reports improved symptoms since last visit, no new complaints."
+    },
+    {
+      "patient": "PT-1011",
+      "medication": "Metoprolol",
+      "dose": "25mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-02-25",
+      "clinical_notes": "Patient reports improved symptoms since last visit, no new complaints."
+    },
+    {
+      "patient": "PT-1010",
+      "medication": "Amlodipine",
+      "dose": "5mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2025-11-01",
+      "clinical_notes": "Patient reports improved symptoms since last visit, no new complaints."
+    },
+    {
+      "patient": "PT-1002",
+      "medication": "Metoprolol",
+      "dose": "25mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Nguyen",
+      "rx_date": "2026-07-03",
+      "clinical_notes": "Follow-up in 3 months. Renal function within normal range."
+    },
+    {
+      "patient": "PT-1010",
+      "medication": "Omeprazole",
+      "dose": "20mg",
+      "freq": "Once daily before breakfast",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-05-25",
+      "clinical_notes": "Reports mild dizziness after starting new prescription; advised to monitor blood pressure at home."
+    },
+    {
+      "patient": "PT-1005",
+      "medication": "Atorvastatin",
+      "dose": "10mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Nguyen",
+      "rx_date": "2026-06-27",
+      "clinical_notes": "Follow-up in 3 months. Renal function within normal range."
+    },
+    {
+      "patient": "PT-1011",
+      "medication": "Sertraline",
+      "dose": "50mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2025-11-08",
+      "clinical_notes": "Reports mild dizziness after starting new prescription; advised to monitor blood pressure at home."
+    },
+    {
+      "patient": "PT-1013",
+      "medication": "Atorvastatin",
+      "dose": "10mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-03-09",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1016",
+      "medication": "Levothyroxine",
+      "dose": "25mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2026-06-03",
+      "clinical_notes": "Follow-up in 3 months. Renal function within normal range."
+    },
+    {
+      "patient": "PT-1011",
+      "medication": "Metformin",
+      "dose": "850mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-01-06",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1016",
+      "medication": "Atorvastatin",
+      "dose": "40mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-02-02",
+      "clinical_notes": "Patient tolerating medication well, no complaints at follow-up."
+    },
+    {
+      "patient": "PT-1005",
+      "medication": "Atorvastatin",
+      "dose": "10mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-01-01",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1010",
+      "medication": "Metformin",
+      "dose": "1000mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2025-11-30",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1008",
+      "medication": "Amlodipine",
+      "dose": "5mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-06-20",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1002",
+      "medication": "Metformin",
+      "dose": "850mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-07-17",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1008",
+      "medication": "Amlodipine",
+      "dose": "10mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-03-07",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1017",
+      "medication": "Levothyroxine",
+      "dose": "25mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Nguyen",
+      "rx_date": "2026-06-02",
+      "clinical_notes": "Reports mild dizziness after starting new prescription; advised to monitor blood pressure at home."
+    },
+    {
+      "patient": "PT-1014",
+      "medication": "Omeprazole",
+      "dose": "40mg",
+      "freq": "Once daily before breakfast",
+      "doctor": "Dr. Nguyen",
+      "rx_date": "2026-06-08",
+      "clinical_notes": "Reports mild dizziness after starting new prescription; advised to monitor blood pressure at home."
+    },
+    {
+      "patient": "PT-1009",
+      "medication": "Amlodipine",
+      "dose": "5mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2026-01-13",
+      "clinical_notes": "No adverse effects reported. Continue current regimen."
+    },
+    {
+      "patient": "PT-1014",
+      "medication": "Atorvastatin",
+      "dose": "10mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-07-08",
+      "clinical_notes": "Follow-up in 3 months. Renal function within normal range."
+    },
+    {
+      "patient": "PT-1005",
+      "medication": "Amlodipine",
+      "dose": "10mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2026-06-04",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1010",
+      "medication": "Metoprolol",
+      "dose": "25mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-04-23",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1014",
+      "medication": "Sertraline",
+      "dose": "50mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2026-04-01",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1003",
+      "medication": "Lisinopril",
+      "dose": "10mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-03-16",
+      "clinical_notes": "No adverse effects reported. Continue current regimen."
+    },
+    {
+      "patient": "PT-1005",
+      "medication": "Metformin",
+      "dose": "850mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Silva",
+      "rx_date": "2026-03-13",
+      "clinical_notes": "Routine refill, patient stable on current dose."
+    },
+    {
+      "patient": "PT-1017",
+      "medication": "Atorvastatin",
+      "dose": "40mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2025-12-16",
+      "clinical_notes": "No adverse effects reported. Continue current regimen."
+    },
+    {
+      "patient": "PT-1005",
+      "medication": "Metformin",
+      "dose": "850mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2025-11-09",
+      "clinical_notes": "Reports mild dizziness after starting new prescription; advised to monitor blood pressure at home."
+    },
+    {
+      "patient": "PT-1002",
+      "medication": "Levothyroxine",
+      "dose": "75mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-03-16",
+      "clinical_notes": "Reports mild dizziness after starting new prescription; advised to monitor blood pressure at home."
+    },
+    {
+      "patient": "PT-1000",
+      "medication": "Sertraline",
+      "dose": "100mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2026-01-06",
+      "clinical_notes": "Patient tolerating medication well, no complaints at follow-up."
+    },
+    {
+      "patient": "PT-1003",
+      "medication": "Amlodipine",
+      "dose": "5mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-02-01",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1009",
+      "medication": "Levothyroxine",
+      "dose": "75mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2026-06-17",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1008",
+      "medication": "Atorvastatin",
+      "dose": "20mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Okafor",
+      "rx_date": "2025-11-19",
+      "clinical_notes": "Patient tolerating medication well, no complaints at follow-up."
+    },
+    {
+      "patient": "PT-1016",
+      "medication": "Metformin",
+      "dose": "1000mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-07-02",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1003",
+      "medication": "Sertraline",
+      "dose": "100mg",
+      "freq": "Once daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-05-21",
+      "clinical_notes": null
+    },
+    {
+      "patient": "PT-1006",
+      "medication": "Levothyroxine",
+      "dose": "25mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Nguyen",
+      "rx_date": "2026-01-11",
+      "clinical_notes": "Routine refill, patient stable on current dose."
+    },
+    {
+      "patient": "PT-1001",
+      "medication": "Metoprolol",
+      "dose": "25mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Patel",
+      "rx_date": "2026-03-11",
+      "clinical_notes": "Routine refill, patient stable on current dose."
+    },
+    {
+      "patient": "PT-1001",
+      "medication": "Atorvastatin",
+      "dose": "10mg",
+      "freq": "Once daily at bedtime",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-03-25",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1001",
+      "medication": "Levothyroxine",
+      "dose": "50mcg",
+      "freq": "Once daily, morning",
+      "doctor": "Dr. Nguyen",
+      "rx_date": "2026-03-18",
+      "clinical_notes": "Patient reports improved symptoms since last visit, no new complaints."
+    },
+    {
+      "patient": "PT-1008",
+      "medication": "Metformin",
+      "dose": "850mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Klein",
+      "rx_date": "2026-04-15",
+      "clinical_notes": "Patient mentioned fatigue since dosage increase; will reassess at next visit."
+    },
+    {
+      "patient": "PT-1009",
+      "medication": "Metformin",
+      "dose": "500mg",
+      "freq": "Twice daily",
+      "doctor": "Dr. Nguyen",
+      "rx_date": "2025-11-01",
+      "clinical_notes": "Adjusted dosage due to persistent fatigue and mild dizziness on standing."
+    }
+  ]
+}

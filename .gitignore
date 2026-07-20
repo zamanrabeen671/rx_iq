@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+node_modules/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.DS_Store
+
+# Raw source exports may contain real PHI (names, phone, email, national ID).
+# Only de-identified/synthetic data belongs in the repo.
+data/prescription.json
+data/raw/

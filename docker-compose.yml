@@ -1,0 +1,21 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: rxiq-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rxiq
+      POSTGRES_PASSWORD: rxiq
+      POSTGRES_DB: rxiq
+    ports:
+      - "5432:5432"
+    volumes:
+      - rxiq-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rxiq -d rxiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  rxiq-db-data:
