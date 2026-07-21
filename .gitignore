@@ -14,3 +14,7 @@ build/
 # Only de-identified/synthetic data belongs in the repo.
 data/prescription.json
 data/raw/
+
+# De-identified output is still real (if pseudonymized) clinical data from a
+# real practice -- kept local-only rather than shipped in a public repo.
+data/prescriptions_deidentified.json

@@ -12,19 +12,32 @@ Goal: Prescription data is cleaned, anonymized, and loaded into Postgres.
       names/IDs) — `data/sample_prescriptions.json`, 70 records / 18
       patients, generated for development. Uses deliberately non-canonical
       field names to exercise the ingestion column-mapping logic.
-- [ ] Real dataset de-identified and loaded — `data/prescription.json`
-      landed in the repo on 2026-07-20 (~4,097 patients / ~1,785 documents,
-      real EHR export). **Not anonymized**: per-patient `name`,
-      `fatherName`, `motherName`, `spouseName`, `phone`, `email`, `address`,
-      `nationalId`, `dob` are present alongside clinical fields (`disease`,
-      `medicineEntries`, `chiefComplaints`, `advices`, `investigations`,
-      etc). Gitignored so it can't be committed by accident
-      (see `.gitignore`), but nothing has been ingested from it yet.
-      **Next step:** write a de-identification script that maps each real
-      patient key to a synthetic `external_ref` (e.g. `PT-0001`), drops the
-      PII fields above, and extracts only the clinical fields into a clean
-      JSON shape the existing `--mapping` override can consume. Do this
-      *before* running `load_prescriptions.py` against it.
+- [x] Real dataset de-identified and loaded — `data/prescription.json`
+      (real EHR export, ~4,097 patients / 1,785 `PRESCRIPTION` documents,
+      nested `{"Patient": [...], "Document": [...]}` shape rather than a
+      flat record list) is transformed by
+      `backend/app/ingestion/deidentify_ehr_export.py` before ever reaching
+      `load_prescriptions.py`. The script:
+      - maps each opaque `Patient.value.id` to a synthetic `external_ref`
+        (`PT-0001`, ...), sorted deterministically — never derived from
+        `name`/`fatherName`/`motherName`/`spouseName`/`phone`/`email`/
+        `address`/`nationalId`/`dob`, which are never read at all;
+      - maps the export's single real practitioner identifier (`doctorId:
+        "raziul_islam"`) to a synthetic `prescriber` code (`DR-0001`) —
+        this dataset covers one real doctor's full practice, so the
+        prescriber needed the same treatment as patient PII;
+      - flattens each document's `medicineEntries` into one prescription
+        record per drug, with `notes` assembled from `chiefComplaints` /
+        `onExaminations` / `investigations` / `advices`;
+      - redacts any 6+ digit run (Bengali or Latin numerals) from the
+        assembled notes — spot-checking the first transform output caught
+        a clinic contact phone number embedded in boilerplate advice text
+        (`জরুরী প্রয়জনে যোগাযোগ করুনঃ ০১৮৮৬৬৩৯৮৬৭`, in 5,077/13,418 records)
+        that the structured-field allowlist alone wouldn't have stripped.
+      Output (`data/prescriptions_deidentified.json`, 13,418 records) is
+      gitignored — de-identified real clinical data still isn't something
+      to ship in a public portfolio repo, so it stays local-only; only the
+      synthetic sample dataset ships in the repo.
 - [x] Postgres schema designed: `patients`, `prescriptions`, `notes`
       (see [CLAUDE.md](../CLAUDE.md#schema))
 - [x] Ingestion script loads data without errors —
@@ -33,9 +46,19 @@ Goal: Prescription data is cleaned, anonymized, and loaded into Postgres.
 
 **Acceptance criteria:** Can run `SELECT count(*) FROM prescriptions;` and
 get the expected row count with no null-corruption in key fields. **Verified**
-2026-07-20: 70/70 records loaded, 0 rows with null `drug_name`/`patient_id`,
-5-row random spot-check matched source JSON exactly, re-running with
-`--truncate` is idempotent (no duplication).
+2026-07-20 (sample data): 70/70 records loaded, 0 rows with null
+`drug_name`/`patient_id`, 5-row random spot-check matched source JSON
+exactly, re-running with `--truncate` is idempotent (no duplication).
+**Verified** 2026-07-21 (real, de-identified data): 13,418/13,418 records
+loaded across 1,130 patients, 0 rows with null `drug_name`/`patient_id`,
+`external_ref` values 100% match the `PT-####` synthetic pattern, DB-side
+scan confirms no 6+ digit runs remain in `notes.content` and no trace of
+the real practitioner name anywhere in `prescriptions`/`notes`.
+Known residual risk: free-text clinical fields (chief complaints, advices,
+investigations) are stripped of structured PII and scanned for embedded
+phone numbers, but not exhaustively scrubbed of every possible incidental
+identifier a doctor might type into free text — acceptable for local dev
+use, which is why the transformed file stays out of the public repo.
 
 ## Milestone 2 — SQL Agent (Structured Queries)
 
