@@ -3,7 +3,8 @@ from fastapi import FastAPI
 from app.api.routes import router as api_router
 
 app = FastAPI(title="RxIQ")
-app.include_router(api_router)
+# frontend/vite.config.js proxies "/api" -> this server in dev.
+app.include_router(api_router, prefix="/api")
 
 
 @app.get("/health")

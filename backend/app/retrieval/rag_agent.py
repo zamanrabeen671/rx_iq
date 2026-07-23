@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import anthropic
+import groq
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -44,7 +44,7 @@ def answer(
     *,
     patient_id: PatientFilter = None,
     top_k: int = 5,
-    client: anthropic.Anthropic | None = None,
+    client: groq.Groq | None = None,
 ) -> RAGAnswer:
     results = search(question, db, patient_id=patient_id, top_k=top_k)
     if not results:
@@ -52,20 +52,20 @@ def answer(
 
     settings = get_settings()
     if client is None:
-        if not settings.anthropic_api_key:
-            raise RuntimeError("ANTHROPIC_API_KEY is not configured")
-        client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+        if not settings.groq_api_key:
+            raise RuntimeError("GROQ_API_KEY is not configured")
+        client = groq.Groq(api_key=settings.groq_api_key)
 
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=settings.llm_model,
         max_tokens=1024,
-        system=SYSTEM_PROMPT,
         messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
             {
                 "role": "user",
                 "content": f"Question: {question}\n\nExcerpts:\n{_format_context(results)}",
-            }
+            },
         ],
     )
-    answer_text = "".join(block.text for block in response.content if block.type == "text")
+    answer_text = response.choices[0].message.content or ""
     return RAGAnswer(question=question, answer=answer_text, sources=results)

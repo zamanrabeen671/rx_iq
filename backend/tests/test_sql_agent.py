@@ -6,8 +6,8 @@ Two groups of tests:
   No DB or API key required — always run.
 - The 15-question known-answer set (`test_execution_accuracy`) drives the
   full generate -> validate -> execute pipeline against a live Postgres and
-  a real Anthropic API call. It requires:
-    1. ANTHROPIC_API_KEY set (via backend/.env or the environment), and
+  a real Groq API call. It requires:
+    1. GROQ_API_KEY set (via backend/.env or the environment), and
     2. the sample dataset loaded:
        cd backend && python -m app.ingestion.load_prescriptions \
            ../data/sample_prescriptions.json --truncate
@@ -79,29 +79,38 @@ def test_read_only_sql_rejects_unsafe_statements(sql: str) -> None:
 
 
 @dataclass
-class _FakeTextBlock:
-    text: str
-    type: str = "text"
+class _FakeMessage:
+    content: str
+
+
+@dataclass
+class _FakeChoice:
+    message: _FakeMessage
 
 
 @dataclass
 class _FakeResponse:
-    content: list[_FakeTextBlock]
+    choices: list[_FakeChoice]
 
 
-class _FakeMessages:
+class _FakeCompletions:
     def __init__(self, response_text: str) -> None:
         self._response_text = response_text
         self.last_kwargs: dict | None = None
 
     def create(self, **kwargs):
         self.last_kwargs = kwargs
-        return _FakeResponse(content=[_FakeTextBlock(text=self._response_text)])
+        return _FakeResponse(choices=[_FakeChoice(message=_FakeMessage(content=self._response_text))])
+
+
+class _FakeChat:
+    def __init__(self, response_text: str) -> None:
+        self.completions = _FakeCompletions(response_text)
 
 
 class _FakeClient:
     def __init__(self, response_text: str) -> None:
-        self.messages = _FakeMessages(response_text)
+        self.chat = _FakeChat(response_text)
 
 
 def test_generate_sql_strips_markdown_fence() -> None:
@@ -263,8 +272,8 @@ def db_session():
 
 def _skip_reason(db) -> str | None:
     settings = get_settings()
-    if not settings.anthropic_api_key:
-        return "ANTHROPIC_API_KEY not configured; skipping live SQL-agent eval"
+    if not settings.groq_api_key:
+        return "GROQ_API_KEY not configured; skipping live SQL-agent eval"
     try:
         patient_count = db.execute(text("SELECT count(*) FROM patients")).scalar_one()
     except Exception as exc:  # noqa: BLE001

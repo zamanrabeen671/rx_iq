@@ -1,13 +1,17 @@
 """Milestone 4 test suite for app.router.query_router.
 
-Three groups of tests:
+Four groups of tests:
 
 - `Test*ExtractPatientIds*` exercise `_extract_patient_ids` directly against
   fake `SQLQueryResult`s. No DB or API key required — always run.
+- `test_classify_query_parses_tool_call` exercises the Groq tool-call
+  response parsing (JSON-string `function.arguments`) with a mocked client
+  — no network required — since the response shape is provider-specific
+  and worth pinning down independent of a live call.
 - The 15-question mixed set (`test_classification_accuracy`) drives
-  `classify_query` against a live Anthropic API call (no DB needed —
+  `classify_query` against a live Groq API call (no DB needed —
   classification alone doesn't execute anything). Skips with a clear reason
-  if `ANTHROPIC_API_KEY` is unset.
+  if `GROQ_API_KEY` is unset.
 - `test_hybrid_route_filters_notes_by_sql_patients` drives the full
   `route()` pipeline for a hybrid question end-to-end: SQL sub-question ->
   patient_id extraction -> RAG sub-question filtered to those patients.
@@ -19,6 +23,7 @@ Milestone 4 acceptance criteria: 12+/15 (80%+) classification accuracy.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 import pytest
@@ -65,6 +70,77 @@ def test_extract_patient_ids_missing_column_raises() -> None:
         _extract_patient_ids(result)
 
 
+# --- classify_query tool-call parsing (mocked client, no network) --------
+
+
+@dataclass
+class _FakeFunctionCall:
+    name: str
+    arguments: str
+
+
+@dataclass
+class _FakeToolCall:
+    function: _FakeFunctionCall
+
+
+@dataclass
+class _FakeMessage:
+    tool_calls: list[_FakeToolCall]
+
+
+@dataclass
+class _FakeChoice:
+    message: _FakeMessage
+
+
+@dataclass
+class _FakeResponse:
+    choices: list[_FakeChoice]
+
+
+class _FakeCompletions:
+    def __init__(self, arguments: dict | None) -> None:
+        self._arguments = arguments
+
+    def create(self, **kwargs):
+        if self._arguments is None:
+            return _FakeResponse(choices=[_FakeChoice(message=_FakeMessage(tool_calls=None))])
+        tool_call = _FakeToolCall(
+            function=_FakeFunctionCall(name="classify_query", arguments=json.dumps(self._arguments))
+        )
+        return _FakeResponse(choices=[_FakeChoice(message=_FakeMessage(tool_calls=[tool_call]))])
+
+
+class _FakeChat:
+    def __init__(self, arguments: dict | None) -> None:
+        self.completions = _FakeCompletions(arguments)
+
+
+class _FakeClient:
+    def __init__(self, arguments: dict | None) -> None:
+        self.chat = _FakeChat(arguments)
+
+
+def test_classify_query_parses_tool_call() -> None:
+    client = _FakeClient(
+        {
+            "path": "hybrid",
+            "sql_question": "List the patient_id of patients on Lisinopril",
+            "rag_question": "notes mentioning fatigue",
+        }
+    )
+    classification = classify_query("Patients on Lisinopril whose notes mention fatigue", client=client)
+    assert classification.path == "hybrid"
+    assert classification.sql_question == "List the patient_id of patients on Lisinopril"
+    assert classification.rag_question == "notes mentioning fatigue"
+
+
+def test_classify_query_no_tool_call_raises() -> None:
+    with pytest.raises(RouterError, match="tool call"):
+        classify_query("anything", client=_FakeClient(None))
+
+
 # --- 15-question mixed classification set --------------------------------
 
 
@@ -107,8 +183,8 @@ assert len(TEST_CASES) == 15
 
 
 def _api_key_skip_reason() -> str | None:
-    if not get_settings().anthropic_api_key:
-        return "ANTHROPIC_API_KEY not configured; skipping live router classification eval"
+    if not get_settings().groq_api_key:
+        return "GROQ_API_KEY not configured; skipping live router classification eval"
     return None
 
 

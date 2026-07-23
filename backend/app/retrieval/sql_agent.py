@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-import anthropic
+import groq
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
@@ -116,23 +116,23 @@ def _extract_sql(response_text: str) -> str:
     return candidate.strip().rstrip(";").strip()
 
 
-def generate_sql(question: str, *, client: anthropic.Anthropic | None = None) -> str:
+def generate_sql(question: str, *, client: groq.Groq | None = None) -> str:
     """Call the LLM to turn `question` into a single SQL SELECT statement."""
     settings = get_settings()
     if client is None:
-        if not settings.anthropic_api_key:
-            raise SQLAgentError("ANTHROPIC_API_KEY is not configured")
-        client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+        if not settings.groq_api_key:
+            raise SQLAgentError("GROQ_API_KEY is not configured")
+        client = groq.Groq(api_key=settings.groq_api_key)
 
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=settings.llm_model,
         max_tokens=1024,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": question}],
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": question},
+        ],
     )
-    response_text = "".join(
-        block.text for block in response.content if block.type == "text"
-    )
+    response_text = response.choices[0].message.content or ""
     return _extract_sql(response_text)
 
 
@@ -149,7 +149,7 @@ class SQLQueryResult:
 
 
 def run_query(
-    question: str, db: Session, *, client: anthropic.Anthropic | None = None
+    question: str, db: Session, *, client: groq.Groq | None = None
 ) -> SQLQueryResult:
     """Generate SQL for `question`, validate it's read-only, and execute it.
 

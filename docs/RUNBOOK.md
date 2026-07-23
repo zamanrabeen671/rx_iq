@@ -17,7 +17,7 @@ docker compose up -d db
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp ../.env.example .env          # fill in ANTHROPIC_API_KEY once LLM steps land
+cp ../.env.example .env          # fill in GROQ_API_KEY (free tier) once LLM steps land
 alembic upgrade head
 python -m app.ingestion.load_prescriptions ../data/sample_prescriptions.json --truncate
 uvicorn app.main:app --reload
@@ -159,9 +159,9 @@ directly elsewhere in the app.
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | SQLAlchemy connection string |
-| `ANTHROPIC_API_KEY` | Required once Steps 2+ (LLM calls) are live |
-| `LLM_MODEL_DEV` | Model for dev/local runs (Haiku) |
-| `LLM_MODEL_PROD` | Model for prod runs (Sonnet) |
+| `GROQ_API_KEY` | Required for LLM calls (temporarily Groq's free tier instead of Anthropic — see CLAUDE.md) |
+| `LLM_MODEL_DEV` | Model for dev/local runs (`llama-3.1-8b-instant`) |
+| `LLM_MODEL_PROD` | Model for prod runs (`llama-3.3-70b-versatile`) |
 | `EMBEDDING_MODEL` | Must stay `all-MiniLM-L6-v2` unless `EMBEDDING_DIM` and the ivfflat index are migrated together |
 
 ## 7. What's not live yet

@@ -12,13 +12,15 @@ openpyxl==3.1.5
 # --- Step 2+: API, LLM calls, retrieval, eval (added as steps are built) ---
 fastapi==0.115.6
 uvicorn[standard]==0.32.1
-anthropic==0.40.0
+# Temporarily Groq (free tier) instead of Anthropic — see CLAUDE.md. Groq's
+# API is OpenAI-compatible (chat.completions.create, tools/tool_choice).
+groq==1.5.0
 pytest==8.3.4
 
 # --- Step 3: note embedding + hybrid retrieval ---
 sentence-transformers==3.3.1
 rank-bm25==0.2.2
 
-# --- Step 5: API layer (httpx also pulled in transitively by anthropic,
+# --- Step 5: API layer (httpx also pulled in transitively by groq,
 # pinned explicitly since tests import it directly for FastAPI's TestClient)
 httpx==0.28.1

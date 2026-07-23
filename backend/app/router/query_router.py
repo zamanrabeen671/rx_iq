@@ -14,10 +14,11 @@ feeds into RAG filter" glue described in CLAUDE.md and MILESTONES.md.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Literal
 
-import anthropic
+import groq
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -57,25 +58,28 @@ text.
 """
 
 CLASSIFY_TOOL = {
-    "name": "classify_query",
-    "description": "Classify a question about the prescriptions database into a retrieval path.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "path": {
-                "type": "string",
-                "enum": ["sql", "rag", "hybrid"],
+    "type": "function",
+    "function": {
+        "name": "classify_query",
+        "description": "Classify a question about the prescriptions database into a retrieval path.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "enum": ["sql", "rag", "hybrid"],
+                },
+                "sql_question": {
+                    "type": "string",
+                    "description": "Hybrid only: structured sub-question, phrased to return patient_id.",
+                },
+                "rag_question": {
+                    "type": "string",
+                    "description": "Hybrid only: free-text sub-question to search notes for.",
+                },
             },
-            "sql_question": {
-                "type": "string",
-                "description": "Hybrid only: structured sub-question, phrased to return patient_id.",
-            },
-            "rag_question": {
-                "type": "string",
-                "description": "Hybrid only: free-text sub-question to search notes for.",
-            },
+            "required": ["path"],
         },
-        "required": ["path"],
     },
 }
 
@@ -99,33 +103,38 @@ class RouterResult:
     rag_answer: rag_agent.RAGAnswer | None = None
 
 
-def _client_or_raise(client: anthropic.Anthropic | None) -> anthropic.Anthropic:
+def _client_or_raise(client: groq.Groq | None) -> groq.Groq:
     if client is not None:
         return client
     settings = get_settings()
-    if not settings.anthropic_api_key:
-        raise RouterError("ANTHROPIC_API_KEY is not configured")
-    return anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    if not settings.groq_api_key:
+        raise RouterError("GROQ_API_KEY is not configured")
+    return groq.Groq(api_key=settings.groq_api_key)
 
 
-def classify_query(question: str, *, client: anthropic.Anthropic | None = None) -> Classification:
+def classify_query(question: str, *, client: groq.Groq | None = None) -> Classification:
     """Ask the LLM which path (sql/rag/hybrid) should answer `question`."""
     client = _client_or_raise(client)
     settings = get_settings()
 
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=settings.llm_model,
         max_tokens=512,
-        system=SYSTEM_PROMPT,
         tools=[CLASSIFY_TOOL],
-        tool_choice={"type": "tool", "name": "classify_query"},
-        messages=[{"role": "user", "content": question}],
+        tool_choice={"type": "function", "function": {"name": "classify_query"}},
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": question},
+        ],
     )
-    tool_use = next((block for block in response.content if block.type == "tool_use"), None)
-    if tool_use is None:
-        raise RouterError("classifier response did not include a tool_use block")
+    tool_calls = response.choices[0].message.tool_calls
+    if not tool_calls:
+        raise RouterError("classifier response did not include a tool call")
 
-    data = tool_use.input
+    try:
+        data = json.loads(tool_calls[0].function.arguments)
+    except json.JSONDecodeError as exc:
+        raise RouterError(f"classifier tool call arguments weren't valid JSON: {exc}") from exc
     path = data.get("path")
     if path not in ("sql", "rag", "hybrid"):
         raise RouterError(f"classifier returned an invalid path: {path!r}")
@@ -151,7 +160,7 @@ def _extract_patient_ids(result: sql_agent.SQLQueryResult) -> list[int]:
 
 
 def route(
-    question: str, db: Session, *, client: anthropic.Anthropic | None = None
+    question: str, db: Session, *, client: groq.Groq | None = None
 ) -> RouterResult:
     """Classify `question` and dispatch it to sql_agent, rag_agent, or both.
 

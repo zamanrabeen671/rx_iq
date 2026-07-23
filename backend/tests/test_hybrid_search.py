@@ -14,8 +14,8 @@ Two groups of tests:
            ../data/sample_prescriptions.json --truncate
        python -m app.ingestion.embed_notes
   Both are checked at runtime; the test skips with a clear reason if either
-  is missing, rather than failing against unrelated data. No Anthropic API
-  key is needed — retrieval doesn't call the LLM (that's rag_agent.answer).
+  is missing, rather than failing against unrelated data. No LLM API key is
+  needed — retrieval doesn't call the LLM (that's rag_agent.answer).
 
 The sample dataset's clinical_notes are drawn from a small set of reused
 template sentences (synthetic data), so many (patient, date) combinations

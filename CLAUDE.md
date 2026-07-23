@@ -9,7 +9,8 @@ and testability matter as much as functionality.
 - **Database:** Postgres + pgvector (single DB for both structured data and
   embeddings — no separate vector store).
 - **Backend:** FastAPI, SQLAlchemy 2.0 (typed `Mapped[...]` models), Alembic
-  migrations, Anthropic SDK for LLM calls.
+  migrations, LLM calls via Groq's SDK (temporary — no funded Anthropic key
+  yet; see "LLM provider" under Conventions).
 - **Frontend:** React (Vite).
 - **Local dev:** `docker-compose.yml` runs `pgvector/pgvector:pg16` on
   `localhost:5432` (db `rxiq`, user/pass `rxiq`/`rxiq`).
@@ -96,9 +97,24 @@ mapping.
   `uvicorn`, `python -m app....`) from `backend/` so imports resolve.
 - Config is centralized in `backend/app/config.py` (`Settings`, loaded from
   `.env` — copy `.env.example`). Don't read env vars directly elsewhere.
-- LLM model selection: `Settings.llm_model_dev` (Haiku) vs `llm_model_prod`
-  (Sonnet) — agents built in Steps 2–4 should pick between these based on
-  environment rather than hardcoding a model string.
+- LLM model selection: `Settings.llm_model_dev` vs `llm_model_prod` — agents
+  built in Steps 2–4 should pick between these based on environment rather
+  than hardcoding a model string.
+- **LLM provider (temporary):** the project was originally built against
+  the Anthropic SDK (`client.messages.create`, forced tool-use for
+  `query_router.py`'s classifier), but with no funded Anthropic API key
+  available, `sql_agent.py`/`rag_agent.py`/`query_router.py` currently call
+  Groq's free-tier API instead — its `chat.completions.create` is
+  OpenAI-compatible (`tools`/`tool_choice` with `{"type": "function", ...}`,
+  responses via `response.choices[0].message`, tool-call arguments as a
+  JSON *string* to `json.loads()`, not Anthropic's pre-parsed `.input`
+  dict). `Settings.groq_api_key`/`GROQ_API_KEY` replaces
+  `anthropic_api_key`; `llm_model_dev`/`llm_model_prod` hold Groq model IDs
+  (`llama-3.1-8b-instant` / `llama-3.3-70b-versatile`). Revert to Anthropic
+  by swapping `import groq` → `import anthropic`, `client.chat.completions
+  .create` → `client.messages.create` (system prompt via `system=`, not a
+  `messages[0]` entry), and the tool-call parsing in `query_router.py` back
+  to reading `response.content`'s `tool_use` block's `.input`.
 - Placeholder modules for Steps 2–7 exist with a docstring stating what
   they'll do and citing "Not yet implemented" — fill them in when that
   step is actually being built, per MILESTONES.md order. Don't jump ahead.

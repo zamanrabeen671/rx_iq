@@ -3,8 +3,8 @@
 All tests use FastAPI's TestClient with `get_db` overridden to a stub (no
 live Postgres needed) and the retrieval/router/ingestion entry points
 monkeypatched at the app.api.routes import site, so these run without a DB,
-an Anthropic API key, or the heavier retrieval dependencies — same spirit
-as the mocked-client tests in test_sql_agent.py.
+an LLM API key, or the heavier retrieval dependencies — same spirit as the
+mocked-client tests in test_sql_agent.py.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def test_query_sql_path(client, monkeypatch) -> None:
         lambda question, db: RouterResult(question=question, path="sql", sql_result=sql_result),
     )
 
-    resp = client.post("/query", json={"question": "How many patients were prescribed Metformin?"})
+    resp = client.post("/api/query", json={"question": "How many patients were prescribed Metformin?"})
 
     assert resp.status_code == 200
     body = resp.json()
@@ -78,7 +78,7 @@ def test_query_rag_path(client, monkeypatch) -> None:
         lambda question, db: RouterResult(question=question, path="rag", rag_answer=rag_answer),
     )
 
-    resp = client.post("/query", json={"question": "Which notes mention dizziness?"})
+    resp = client.post("/api/query", json={"question": "Which notes mention dizziness?"})
 
     assert resp.status_code == 200
     body = resp.json()
@@ -105,7 +105,7 @@ def test_query_hybrid_path(client, monkeypatch) -> None:
         ),
     )
 
-    resp = client.post("/query", json={"question": "Patients on Lisinopril whose notes mention fatigue"})
+    resp = client.post("/api/query", json={"question": "Patients on Lisinopril whose notes mention fatigue"})
 
     assert resp.status_code == 200
     body = resp.json()
@@ -116,14 +116,14 @@ def test_query_hybrid_path(client, monkeypatch) -> None:
 
 def test_query_router_error_returns_502(client, monkeypatch) -> None:
     def _raise(question, db):
-        raise RouterError("ANTHROPIC_API_KEY is not configured")
+        raise RouterError("GROQ_API_KEY is not configured")
 
     monkeypatch.setattr(routes, "route", _raise)
 
-    resp = client.post("/query", json={"question": "anything"})
+    resp = client.post("/api/query", json={"question": "anything"})
 
     assert resp.status_code == 502
-    assert "ANTHROPIC_API_KEY" in resp.json()["detail"]
+    assert "GROQ_API_KEY" in resp.json()["detail"]
 
 
 def test_query_sql_agent_error_returns_502(client, monkeypatch) -> None:
@@ -132,18 +132,18 @@ def test_query_sql_agent_error_returns_502(client, monkeypatch) -> None:
 
     monkeypatch.setattr(routes, "route", _raise)
 
-    resp = client.post("/query", json={"question": "anything"})
+    resp = client.post("/api/query", json={"question": "anything"})
 
     assert resp.status_code == 502
 
 
 def test_query_empty_question_returns_422(client) -> None:
-    resp = client.post("/query", json={"question": ""})
+    resp = client.post("/api/query", json={"question": ""})
     assert resp.status_code == 422
 
 
 def test_query_missing_question_returns_422(client) -> None:
-    resp = client.post("/query", json={})
+    resp = client.post("/api/query", json={})
     assert resp.status_code == 422
 
 
@@ -161,7 +161,7 @@ def test_upload_success(client, monkeypatch) -> None:
     )
 
     resp = client.post(
-        "/upload",
+        "/api/upload",
         json={"records": [{"patient": "PT-9001", "medication": "Metformin"}]},
     )
 
@@ -176,14 +176,14 @@ def test_upload_unresolvable_columns_returns_400(client, monkeypatch) -> None:
 
     monkeypatch.setattr(routes, "build_column_mapping", _raise)
 
-    resp = client.post("/upload", json={"records": [{"unrelated_field": "x"}]})
+    resp = client.post("/api/upload", json={"records": [{"unrelated_field": "x"}]})
 
     assert resp.status_code == 400
     assert "Could not resolve" in resp.json()["detail"]
 
 
 def test_upload_empty_records_returns_422(client) -> None:
-    resp = client.post("/upload", json={"records": []})
+    resp = client.post("/api/upload", json={"records": []})
     assert resp.status_code == 422
 
 
@@ -191,7 +191,7 @@ def test_upload_empty_records_returns_422(client) -> None:
 
 
 def test_eval_not_yet_available(client) -> None:
-    resp = client.get("/eval")
+    resp = client.get("/api/eval")
 
     assert resp.status_code == 200
     body = resp.json()
