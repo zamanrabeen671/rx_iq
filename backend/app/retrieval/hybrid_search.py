@@ -15,11 +15,12 @@ from __future__ import annotations
 
 import datetime
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -28,6 +29,22 @@ from app.db.models import Note, Patient, Prescription
 RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+# A single patient id, a collection of ids (the Milestone 4 hybrid path:
+# SQL narrows a question down to a set of matching patients), or None for
+# no filter.
+PatientFilter = int | Iterable[int] | None
+
+
+def _patient_filter_clause(column, patient_id: PatientFilter) -> ColumnElement[bool] | None:
+    if patient_id is None:
+        return None
+    if isinstance(patient_id, int):
+        return column == patient_id
+    # `.in_([])` is deliberate, not equivalent to no filter: an empty id
+    # collection means the SQL step matched zero patients, so the note
+    # search should match zero notes too.
+    return column.in_(list(patient_id))
 
 
 def _tokenize(text: str) -> list[str]:
@@ -52,15 +69,16 @@ def get_reranker() -> CrossEncoder:
     return _reranker
 
 
-def _embedded_notes(db: Session, *, patient_id: int | None = None) -> list[tuple[int, str]]:
+def _embedded_notes(db: Session, *, patient_id: PatientFilter = None) -> list[tuple[int, str]]:
     stmt = select(Note.id, Note.content).where(Note.embedding.isnot(None))
-    if patient_id is not None:
-        stmt = stmt.where(Note.patient_id == patient_id)
+    clause = _patient_filter_clause(Note.patient_id, patient_id)
+    if clause is not None:
+        stmt = stmt.where(clause)
     return list(db.execute(stmt).all())
 
 
 def bm25_search(
-    query: str, db: Session, *, patient_id: int | None = None, top_k: int = 20
+    query: str, db: Session, *, patient_id: PatientFilter = None, top_k: int = 20
 ) -> list[tuple[int, float]]:
     """Return up to top_k (note_id, bm25_score) pairs, highest score first."""
     corpus = _embedded_notes(db, patient_id=patient_id)
@@ -77,15 +95,16 @@ def bm25_search(
 
 
 def dense_search(
-    query: str, db: Session, *, patient_id: int | None = None, top_k: int = 20
+    query: str, db: Session, *, patient_id: PatientFilter = None, top_k: int = 20
 ) -> list[tuple[int, float]]:
     """Return up to top_k (note_id, cosine_similarity) pairs, highest first."""
     query_vector = get_embedding_model().encode(query).tolist()
     distance = Note.embedding.cosine_distance(query_vector)
 
     stmt = select(Note.id, distance.label("distance")).where(Note.embedding.isnot(None))
-    if patient_id is not None:
-        stmt = stmt.where(Note.patient_id == patient_id)
+    clause = _patient_filter_clause(Note.patient_id, patient_id)
+    if clause is not None:
+        stmt = stmt.where(clause)
     stmt = stmt.order_by(distance).limit(top_k)
 
     rows = db.execute(stmt).all()
@@ -132,7 +151,7 @@ def search(
     query: str,
     db: Session,
     *,
-    patient_id: int | None = None,
+    patient_id: PatientFilter = None,
     fusion_k: int = 20,
     top_k: int = 5,
 ) -> list[SearchResult]:

@@ -14,7 +14,7 @@ import anthropic
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.retrieval.hybrid_search import SearchResult, search
+from app.retrieval.hybrid_search import PatientFilter, SearchResult, search
 
 SYSTEM_PROMPT = """You answer questions about patients' prescription notes using only the
 excerpts provided below. Each excerpt is tagged with its source
@@ -42,7 +42,7 @@ def answer(
     question: str,
     db: Session,
     *,
-    patient_id: int | None = None,
+    patient_id: PatientFilter = None,
     top_k: int = 5,
     client: anthropic.Anthropic | None = None,
 ) -> RAGAnswer:

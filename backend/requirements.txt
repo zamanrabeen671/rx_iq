@@ -18,3 +18,7 @@ pytest==8.3.4
 # --- Step 3: note embedding + hybrid retrieval ---
 sentence-transformers==3.3.1
 rank-bm25==0.2.2
+
+# --- Step 5: API layer (httpx also pulled in transitively by anthropic,
+# pinned explicitly since tests import it directly for FastAPI's TestClient)
+httpx==0.28.1

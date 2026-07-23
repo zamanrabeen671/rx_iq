@@ -172,26 +172,85 @@ as Milestone 2's SQL test set.)
 
 Goal: System correctly classifies and routes SQL vs RAG vs Hybrid queries.
 
-- [ ] Router prompt/classifier implemented
-- [ ] Hybrid path: SQL result feeds into RAG filter (e.g. patient IDs →
-      note search)
-- [ ] Test set of 15 mixed questions (5 SQL, 5 RAG, 5 Hybrid)
-- [ ] 12+/15 correctly classified
+- [x] Router prompt/classifier implemented —
+      `backend/app/router/query_router.py:classify_query`. Uses a forced
+      Anthropic tool call (`classify_query` tool, `tool_choice` pinned to
+      it) rather than free-text parsing, since the whole job is picking one
+      of three labels — structured output removes a class of parsing bugs
+      that plain-text classification would need regex/heuristics to catch.
+      For "hybrid", the same call also splits the question into a
+      `sql_question` (phrased to explicitly request `patient_id`) and a
+      `rag_question`.
+- [x] Hybrid path: SQL result feeds into RAG filter — `query_router.route()`
+      runs `sql_agent.run_query(sql_question)`, extracts distinct
+      `patient_id`s via `_extract_patient_ids` (raises `RouterError` if the
+      SQL step didn't return that column), and passes them as a filter into
+      `rag_agent.answer(rag_question, patient_id=patient_ids)`. Required
+      widening `hybrid_search`'s `patient_id` filter from `int | None` to
+      `PatientFilter = int | Iterable[int] | None` (`_patient_filter_clause`
+      picks `==` vs `.in_()`) so a multi-patient SQL match can filter notes
+      — an empty match list correctly filters out all notes rather than
+      falling back to "no filter".
+- [x] Test set of 15 mixed questions written —
+      `backend/tests/test_query_router.py:TEST_CASES` (5 SQL / 5 RAG / 5
+      Hybrid), scoped against `data/sample_prescriptions.json` content, same
+      reproducibility reasoning as Milestones 2/3.
+- [ ] 12+/15 correctly classified — **not yet run.**
+      `test_classification_accuracy` self-skips if `ANTHROPIC_API_KEY` is
+      unset (it is, in this dev environment — same blocker as Milestones
+      2/3). `_extract_patient_ids` unit tests (no API/DB needed) and the
+      end-to-end `test_hybrid_route_filters_notes_by_sql_patients` test are
+      also written; the latter additionally needs the sample dataset loaded
+      + embedded (same as Milestone 3). To verify:
+      ```
+      cd backend
+      # set ANTHROPIC_API_KEY in .env
+      python -m app.ingestion.load_prescriptions ../data/sample_prescriptions.json --truncate
+      python -m app.ingestion.embed_notes
+      python -m pytest tests/test_query_router.py -v
+      ```
 
 **Acceptance criteria:** Can ask "list patients on Lisinopril whose notes
-mention fatigue" and get a correctly joined SQL+RAG answer.
+mention fatigue" and get a correctly joined SQL+RAG answer. — **Not yet
+verified end-to-end** (same API-key blocker as above).
 
 ## Milestone 5 — API Layer
 
 Goal: FastAPI exposes clean endpoints tying everything together.
 
-- [ ] `POST /query` — accepts question, returns answer + path used + sources
-- [ ] `POST /upload` — accepts new prescription data
-- [ ] `GET /eval` — returns latest eval metrics
-- [ ] Basic error handling and input validation
+- [x] `POST /query` — accepts `{"question": str}`, dispatches through
+      `query_router.route()`, returns `{question, path, answer, sql,
+      sources}` — `backend/app/api/routes.py`. `sql`/`sources` are `null`/`[]`
+      when not produced by that path (e.g. no `sql` block for a pure RAG
+      answer). The SQL-path `answer` is a deterministic summary (`"8"` for
+      a single-scalar result, `"N row(s) returned..."` otherwise) rather
+      than another LLM call — `sql_agent.py` already returns the SQL +
+      rows for the API layer to "show its work", and the RAG/hybrid paths'
+      `answer` already comes from `rag_agent`'s LLM synthesis, so a second
+      synthesis call for SQL would just be redundant cost/latency.
+- [x] `POST /upload` — accepts `{"records": [...], "mapping": {...}?}` (same
+      shape `load_prescriptions.py` takes minus `--truncate`, which is
+      deliberately CLI-only — an HTTP upload endpoint that can wipe the
+      table is a foot-gun this API doesn't expose). Reuses
+      `build_column_mapping`/`ingest` from the Milestone 1 ingestion script
+      rather than duplicating that logic.
+- [x] `GET /eval` — returns `{available: false, message: "...", ...: null}`.
+      Deliberately a placeholder: the actual RAGAS/execution-accuracy eval
+      harness is Milestone 7 and hasn't been built, so there's nothing real
+      to report yet — matches CLAUDE.md's "don't jump ahead" instruction for
+      unbuilt steps. Revisit once Milestone 7 lands.
+- [x] Basic error handling and input validation — Pydantic request models
+      give 422s for malformed input (empty `question`, empty `records`).
+      `/query` maps `RouterError`/`SQLAgentError` (missing API key,
+      unsafe/failed SQL) to a 502; `/upload` maps unresolvable column
+      mapping (`ValueError` from `build_column_mapping`) to a 400.
 
 **Acceptance criteria:** Can hit `/query` with curl/Postman and get a
-well-formed JSON response for all three query types.
+well-formed JSON response for all three query types. — Verified via
+`backend/tests/test_api.py` with `route()` mocked for all three paths
+(sql/rag/hybrid) plus error cases; **not yet exercised against a live
+Anthropic API + real Postgres end-to-end** (same API-key blocker as
+Milestones 2/4).
 
 (`GET /health` already exists as a scaffold placeholder — not part of this
 milestone's acceptance criteria.)
